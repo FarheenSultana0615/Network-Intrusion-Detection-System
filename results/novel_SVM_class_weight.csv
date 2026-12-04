@@ -1,0 +1,9 @@
+model,strategy,seed,cls,novel_attack_type,n,recall
+SVM,class_weight,0,R2L,False,2199,0.339699863574352
+SVM,class_weight,0,R2L,True,686,0.0014577259475218659
+SVM,class_weight,0,U2R,False,37,0.4864864864864865
+SVM,class_weight,0,U2R,True,30,0.43333333333333335
+SVM,class_weight,0,DoS,False,5741,0.9416477965511235
+SVM,class_weight,0,DoS,True,1719,0.2821407795229785
+SVM,class_weight,0,Probe,False,1106,0.879746835443038
+SVM,class_weight,0,Probe,True,1315,0.6098859315589353
