@@ -1,0 +1,7 @@
+,flag_rate_seen,flag_rate_seen,flag_rate_unseen,flag_rate_unseen,flag_rate_unseen_r2l,flag_rate_unseen_r2l,acc_unflagged,acc_unflagged,coverage,coverage,auroc_all,auroc_all,oracle_tpr5_all,oracle_tpr5_all,auroc_r2l,auroc_r2l,oracle_tpr5_r2l,oracle_tpr5_r2l
+,mean,std,mean,std,mean,std,mean,std,mean,std,mean,std,mean,std,mean,std,mean,std
+method,,,,,,,,,,,,,,,,,,
+combined (mahalanobis OR max-softmax),0.147,0.002,0.625,0.017,0.211,0.026,0.861,0.004,0.773,0.003,,,,,,,,
+isolation forest,0.044,0.006,0.394,0.034,0.0,0.0,0.775,0.011,0.898,0.005,0.82,0.008,0.417,0.048,0.595,0.011,0.0,0.001
+mahalanobis,0.067,0.002,0.454,0.01,0.121,0.001,0.817,0.01,0.869,0.003,0.878,0.0,0.144,0.006,0.81,0.003,0.027,0.003
+max-softmax,0.104,0.008,0.431,0.013,0.165,0.051,0.831,0.013,0.842,0.005,0.822,0.008,0.225,0.058,0.756,0.043,0.065,0.029

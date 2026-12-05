@@ -105,3 +105,8 @@ def fit_predict(model_name, strategy, Xtr, ytr, Xte, seed=0, oversample_target=1
     """Convenience wrapper used by run_experiments.py: (pred_train, pred_test)."""
     pre, model = train_model(model_name, strategy, Xtr, ytr, seed, oversample_target)
     return predict(pre, model, Xtr), predict(pre, model, Xte)
+
+
+def load_raw_attacks(path):
+    """Raw attack name per row (e.g. 'neptune', 'apache2'); needed to tell seen from unseen types."""
+    return pd.read_csv(path, header=None).iloc[:, 41].astype(str).str.strip().str.lower()

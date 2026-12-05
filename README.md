@@ -41,6 +41,9 @@ IDS.py                  GUI (uses src/pipeline.py)
 src/pipeline.py         loading, label mapping, preprocessing, imbalance strategies, models
 src/run_experiments.py  runs one (model, strategy) job: python src/run_experiments.py SVM none
 src/summarize.py        builds results/summary.md and results/recall_by_class.png
+src/openset.py          open-set layer: novelty scores, calibration, abstention, OpenSetDetector
+src/run_openset.py      runs the open-set experiments (python src/run_openset.py 0 1 2)
+src/check_threshold_sensitivity.py  diagnostic for the TPR@5%FPR cliff described below
 data/                   KDDTrain+.txt, KDDTest+.txt
 results/                per-run metrics, confusion matrices, summary tables, figure
 NOTE.pdf                two-page write-up of the findings
@@ -81,11 +84,56 @@ Full per-class precision, recall and F1 are in `results/summary.md`; the recall 
 - Class weights and oversampling are indistinguishable within seed noise for the ANN, and 0.600 vs 0.604 for the SVM.
 - 686 of the 2,885 R2L test rows (24%) come from attack types that never appear in training. Recall on those is about 0 in every configuration. No imbalance fix helps with attacks the model has never seen.
 
+## Open-set extension: attack types the model has never seen
+
+The test file contains 3,750 rows (16.6%) from 17 attack types that never appear in `KDDTrain+`. This
+extension asks whether the detector can notice them. Three novelty scores are compared: ANN max-softmax,
+Isolation Forest, and Mahalanobis distance to the nearest class mean. The ANN's confidence is also
+calibrated with temperature scaling and used for abstention.
+
+**Protocol.** 80% of `KDDTrain+` trains the ANN and the scorers. The other 20% (a validation slice) is used
+only to fit the temperature and to set each alarm threshold at the 95th percentile of its own scores. `KDDTest+`
+is never used to choose a threshold. Results are means over 3 seeds (`python src/run_openset.py 0 1 2`).
+
+| Alarm (threshold from validation) | Seen test rows flagged | Unseen rows flagged | Unseen R2L flagged | Accuracy on unflagged rows |
+|---|---|---|---|---|
+| Isolation Forest | 4.4% | 39.4% | 0.0% | 0.775 |
+| Mahalanobis | 6.7% | 45.4% | 12.1% | 0.817 |
+| Max-softmax | 10.4% | 43.1% | 16.5% | 0.831 |
+| Mahalanobis OR max-softmax | 14.7% | 62.5% | 21.1% | 0.861 |
+
+Threshold-free AUROC, unseen vs seen: Mahalanobis 0.878, max-softmax 0.822, Isolation Forest 0.820. For unseen R2L only:
+0.810, 0.756, 0.595.
+
+**What to take from it**
+- Alarms catch roughly 40–45% of unseen rows at a cost of 4–10% false alarms. Combining Mahalanobis and
+  low-confidence alarms catches 62% for 15% false alarms.
+- Unseen R2L is hard. Two types, `snmpguess` and `snmpgetattack`, make up 509 of the 686 unseen R2L rows,
+  and neither is ever flagged by the Mahalanobis alarm (0% of rows). Per-type flag rates are in
+  `results/openset/per_attack_type_flag_rates.csv`.
+- The alarms do not fire only on unseen types. Several seen-type test attacks are flagged often as well
+  (for example `warezmaster` 54%, `pod` 73%), because test-set versions of known attacks also differ from training.
+- **Calibration does not fix the shift.** The fitted temperature is about 1.2 and ECE only moves from 0.212 to 0.208.
+  Mean confidence is 0.983 on seen-type rows and 0.920 on unseen-type rows, yet accuracy on the whole test set is 0.765.
+  Within R2L, the confidence AUROC for unseen-type vs seen-type rows is 0.26, below chance: the model is
+  *more* confident on unseen-type R2L than on seen-type R2L.
+- **Abstention helps modestly.** Abstaining below 0.99 confidence keeps 83.5% of rows at accuracy 0.836 (vs 0.765),
+  abstaining on 44.6% of unseen-type rows and 10.9% of seen-type rows.
+- **"TPR at 5% FPR" is fragile.** The Mahalanobis ROC is nearly flat up to about 4% false alarms and then rises steeply
+  because large unseen types (`apache2`, `processtable`, `mscan`) score in a narrow band. In one fit the TPR is 3.5% at 4% FPR,
+  14.9% at 5% and 45.7% at 6.7% (`results/openset/threshold_sensitivity.txt`). A single "TPR at 5% FPR" figure can
+  therefore swing widely with small changes; prefer AUROC or the full operating point. The `oracle_tpr5_*` columns in
+  `openset_runs.csv` pick the threshold using test labels, so they are upper bounds and appear for reference only.
+
+To use the detector on new rows: `OpenSetDetector(seed).fit(X_train, y_train).predict(X)` returns the predicted class,
+confidence and an `unknown` flag per row.
+
 ## Limitations
 
 - SVM is a single run; ANN has 3 seeds and shows up to ±0.03 swings in test accuracy between seeds.
 - The MLP is capped at 60 epochs and does not fully converge (scikit-learn warns about this). Hyperparameters, including k=30 features, were fixed up front and not tuned.
 - U2R has 67 test rows, so its recall moves in steps of about 1.5 points.
 - Random oversampling copies rows rather than creating new ones, so heavy duplication (U2R ×192) invites memorization. SMOTE or similar is a natural next step.
+- The open-set results use the 60-epoch MLP of the main pipeline, 3 seeds, and a single 80/20 split per seed; thresholds are therefore noisy estimates.
 - Only the Python side was exercised in the experiments. The rewritten GUI has been syntax-checked but not run on a display.
 - Timings in the logs were measured with several jobs sharing one core, so they are not clean benchmarks.

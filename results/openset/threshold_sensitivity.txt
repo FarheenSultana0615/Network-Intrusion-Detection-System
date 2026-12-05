@@ -1,0 +1,11 @@
+FPR 0.030: TPR(all unseen) 0.025
+FPR 0.040: TPR(all unseen) 0.035
+FPR 0.050: TPR(all unseen) 0.149
+FPR 0.060: TPR(all unseen) 0.366
+FPR 0.067: TPR(all unseen) 0.457
+FPR 0.080: TPR(all unseen) 0.493
+FPR 0.100: TPR(all unseen) 0.602
+test-seen 95th pct score: 214.48 | validation threshold: 103.91
+apache2 score quantiles 10/50/90: [ 95.4 152.3 239.8]
+processtable score quantiles 10/50/90: [ 63.5 124.5 255.7]
+mscan score quantiles 10/50/90: [ 55.2 106.8 270.1]
