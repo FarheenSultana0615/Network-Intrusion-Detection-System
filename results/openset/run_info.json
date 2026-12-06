@@ -1,0 +1,19 @@
+{
+  "seeds": [
+    0,
+    1,
+    2
+  ],
+  "python": "3.13.10",
+  "platform": "Windows-10-10.0.19045-SP0",
+  "numpy": "2.5.5",
+  "pandas": "3.1.2",
+  "scikit-learn": "1.9.1",
+  "scipy": "1.18.1",
+  "matplotlib": "3.11.2",
+  "git": {
+    "commit": "fa149fcf71589ae95b42b760896233e0973a2b75",
+    "uncommitted_changes": true
+  },
+  "utc": "2026-12-06T14:13:40+00:00"
+}

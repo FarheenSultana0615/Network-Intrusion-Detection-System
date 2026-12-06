@@ -71,21 +71,24 @@ def random_oversample(X, y, target, seed=0):
     return X[idx], y[idx]
 
 
-def make_model(name, strategy, seed=0):
+def make_model(name, strategy, seed=0, converged=False):
     if name == "SVM":
         return SVC(kernel="rbf", class_weight="balanced" if strategy == "class_weight" else None,
                    random_state=seed)
     if name == "ANN":
+        if converged:   # early stopping on a 10% internal split, up to 300 epochs
+            return MLPClassifier(hidden_layer_sizes=(64, 32), max_iter=300, early_stopping=True,
+                                 validation_fraction=0.1, n_iter_no_change=10, random_state=seed)
         return MLPClassifier(hidden_layer_sizes=(64, 32), max_iter=60, early_stopping=False,
                              random_state=seed)
     raise ValueError(name)
 
 
-def train_model(model_name, strategy, Xtr, ytr, seed=0, oversample_target=10000):
+def train_model(model_name, strategy, Xtr, ytr, seed=0, oversample_target=10000, converged=False):
     """Fit preprocessing + model on TRAIN only. Returns (preprocessor, model)."""
     pre = build_preprocessor().fit(Xtr, ytr)
     A, y = pre.transform(Xtr), ytr.to_numpy()
-    model = make_model(model_name, strategy, seed)
+    model = make_model(model_name, strategy, seed, converged)
     if strategy == "oversample":
         A, y = random_oversample(A, y, oversample_target, seed)
     if strategy == "class_weight" and model_name == "ANN":

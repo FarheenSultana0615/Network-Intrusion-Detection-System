@@ -97,7 +97,10 @@ class OpenSetDetector:
     def fit(self, X, y):
         tr, va = train_test_split(np.arange(len(y)), test_size=0.2, stratify=y, random_state=self.seed)
         X_fit, y_fit, X_val, y_val = X.iloc[tr], y.iloc[tr], X.iloc[va], y.iloc[va]
-        self.pre, self.model = train_model("ANN", "none", X_fit, y_fit, seed=self.seed)
+        self.val_labels = y_val.to_numpy()
+        self.pre, self.model = train_model("ANN", "none", X_fit, y_fit, seed=self.seed, converged=True)
+        self.epochs = int(self.model.n_iter_)          # early stopping; hitting max_iter would mean not converged
+        self.hit_epoch_cap = self.epochs >= self.model.max_iter
         A_fit = self.pre.transform(X_fit)
         self.maha = MahalanobisScorer().fit(A_fit, y_fit.to_numpy())
         self.iso = IsolationForest(n_estimators=200, random_state=self.seed, n_jobs=-1).fit(A_fit)

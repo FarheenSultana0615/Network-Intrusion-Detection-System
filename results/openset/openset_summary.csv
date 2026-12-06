@@ -1,7 +1,7 @@
-,flag_rate_seen,flag_rate_seen,flag_rate_unseen,flag_rate_unseen,flag_rate_unseen_r2l,flag_rate_unseen_r2l,acc_unflagged,acc_unflagged,coverage,coverage,auroc_all,auroc_all,oracle_tpr5_all,oracle_tpr5_all,auroc_r2l,auroc_r2l,oracle_tpr5_r2l,oracle_tpr5_r2l
-,mean,std,mean,std,mean,std,mean,std,mean,std,mean,std,mean,std,mean,std,mean,std
-method,,,,,,,,,,,,,,,,,,
-combined (mahalanobis OR max-softmax),0.147,0.002,0.625,0.017,0.211,0.026,0.861,0.004,0.773,0.003,,,,,,,,
-isolation forest,0.044,0.006,0.394,0.034,0.0,0.0,0.775,0.011,0.898,0.005,0.82,0.008,0.417,0.048,0.595,0.011,0.0,0.001
-mahalanobis,0.067,0.002,0.454,0.01,0.121,0.001,0.817,0.01,0.869,0.003,0.878,0.0,0.144,0.006,0.81,0.003,0.027,0.003
-max-softmax,0.104,0.008,0.431,0.013,0.165,0.051,0.831,0.013,0.842,0.005,0.822,0.008,0.225,0.058,0.756,0.043,0.065,0.029
+,flag_rate_seen,flag_rate_seen,flag_rate_normal,flag_rate_normal,flag_rate_seen_attack,flag_rate_seen_attack,flag_rate_unseen,flag_rate_unseen,flag_rate_unseen_r2l,flag_rate_unseen_r2l,flag_rate_unseen_r2l_snmp,flag_rate_unseen_r2l_snmp,flag_rate_unseen_r2l_other,flag_rate_unseen_r2l_other,val_flag_normal,val_flag_normal,val_flag_attack,val_flag_attack,acc_unflagged,acc_unflagged,coverage,coverage,auroc_all,auroc_all,auroc_r2l,auroc_r2l,auroc_vs_seen_attacks,auroc_vs_seen_attacks,oracle_tpr5_all,oracle_tpr5_all,oracle_tpr5_r2l,oracle_tpr5_r2l
+,mean,std,mean,std,mean,std,mean,std,mean,std,mean,std,mean,std,mean,std,mean,std,mean,std,mean,std,mean,std,mean,std,mean,std,mean,std,mean,std
+method,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+combined (mahalanobis OR max-softmax),0.141,0.0122,0.082,0.0191,0.2041,0.0074,0.5772,0.0384,0.1769,0.0051,0.0223,0.0011,0.6215,0.0204,0.1014,0.01,0.0768,0.0126,0.8482,0.0111,0.7864,0.0069,,,,,,,,,,
+isolation forest,0.0438,0.0063,0.0056,0.0011,0.0846,0.0126,0.3935,0.0345,0.0,0.0,0.0,0.0,0.0,0.0,0.0182,0.0019,0.0866,0.0022,0.7674,0.0101,0.898,0.0054,0.8196,0.0077,0.5949,0.0111,0.6998,0.0132,0.4171,0.0478,0.0005,0.0008
+mahalanobis,0.067,0.002,0.0229,0.0043,0.1141,0.0016,0.4542,0.0097,0.121,0.0015,0.0,0.0,0.4689,0.0056,0.0593,0.002,0.0393,0.0023,0.8084,0.0076,0.8686,0.003,0.8783,0.0005,0.81,0.0034,0.8196,0.0004,0.144,0.0055,0.0267,0.003
+max-softmax,0.1028,0.0122,0.0679,0.0196,0.1402,0.0115,0.3651,0.083,0.1161,0.0265,0.0223,0.0011,0.3861,0.0995,0.0528,0.0091,0.0468,0.0104,0.814,0.0148,0.8536,0.0065,0.8078,0.0268,0.7695,0.0336,0.7825,0.0218,0.1772,0.1073,0.034,0.0194
