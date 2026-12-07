@@ -1,0 +1,28 @@
+{
+  "python": "3.13.10",
+  "platform": "Windows-10-10.0.19045-SP0",
+  "numpy": "2.5.5",
+  "pandas": "3.1.2",
+  "scikit-learn": "1.9.1",
+  "scipy": "1.18.1",
+  "matplotlib": "3.11.2",
+  "git": {
+    "commit": "e92ef1cc297c9d1c0348dca62e76a9b12a4bba91",
+    "uncommitted_changes": true
+  },
+  "utc": "2026-12-06T20:01:22+00:00",
+  "seeds": [
+    0,
+    1
+  ],
+  "held_out_types": [
+    "smurf",
+    "neptune",
+    "satan",
+    "ipsweep",
+    "back",
+    "warezclient",
+    "guess_passwd",
+    "buffer_overflow"
+  ]
+}

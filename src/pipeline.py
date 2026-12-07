@@ -71,6 +71,31 @@ def random_oversample(X, y, target, seed=0):
     return X[idx], y[idx]
 
 
+def smote_oversample(X, y, target, k=5, seed=0):
+    """SMOTE: add synthetic rows to every class below `target` by interpolating between a row and one of
+    its k nearest same-class neighbours. Applied to the already encoded and scaled features, so one-hot
+    columns of synthetic rows can be fractional (plain SMOTE, not SMOTE-NC)."""
+    from sklearn.neighbors import NearestNeighbors
+    rng = np.random.default_rng(seed)
+    Xs, ys = [X], [y]
+    for c in np.unique(y):
+        idx = np.where(y == c)[0]
+        need = target - len(idx)
+        if need <= 0:
+            continue
+        if len(idx) < 2:                                   # cannot interpolate: fall back to duplication
+            pick = rng.choice(idx, size=need, replace=True)
+            Xs.append(X[pick]); ys.append(y[pick])
+            continue
+        Xc, kk = X[idx], min(k, len(idx) - 1)
+        nbrs = NearestNeighbors(n_neighbors=kk + 1).fit(Xc).kneighbors(Xc, return_distance=False)[:, 1:]
+        base = rng.integers(0, len(idx), size=need)
+        other = nbrs[base, rng.integers(0, kk, size=need)]
+        Xs.append(Xc[base] + rng.random((need, 1)) * (Xc[other] - Xc[base]))
+        ys.append(np.full(need, c, dtype=y.dtype))
+    return np.vstack(Xs), np.concatenate(ys)
+
+
 def make_model(name, strategy, seed=0, converged=False):
     if name == "SVM":
         return SVC(kernel="rbf", class_weight="balanced" if strategy == "class_weight" else None,
@@ -84,13 +109,15 @@ def make_model(name, strategy, seed=0, converged=False):
     raise ValueError(name)
 
 
-def train_model(model_name, strategy, Xtr, ytr, seed=0, oversample_target=10000, converged=False):
+def train_model(model_name, strategy, Xtr, ytr, seed=0, oversample_target=10000, converged=False, preprocessor=None):
     """Fit preprocessing + model on TRAIN only. Returns (preprocessor, model)."""
-    pre = build_preprocessor().fit(Xtr, ytr)
+    pre = (preprocessor() if preprocessor else build_preprocessor()).fit(Xtr, ytr)
     A, y = pre.transform(Xtr), ytr.to_numpy()
     model = make_model(model_name, strategy, seed, converged)
     if strategy == "oversample":
         A, y = random_oversample(A, y, oversample_target, seed)
+    elif strategy == "smote":
+        A, y = smote_oversample(A, y, oversample_target, seed=seed)
     if strategy == "class_weight" and model_name == "ANN":
         counts = pd.Series(y).value_counts()
         w = pd.Series(y).map(len(y) / (len(counts) * counts)).to_numpy()

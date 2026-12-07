@@ -2,6 +2,7 @@
 import json, os, sys, time, warnings
 import numpy as np, pandas as pd
 from sklearn.metrics import precision_recall_fscore_support, accuracy_score, f1_score, confusion_matrix
+from provenance import write_run_info
 from pipeline import load_nsl_kdd, fit_predict, CLASSES, ATTACK_CATEGORY
 
 warnings.filterwarnings("ignore")
@@ -18,7 +19,7 @@ rows, cms, novel_rows = [], {}, []
 JOB = sys.argv[1:3]                          # e.g. SVM class_weight
 TAG = "_".join(JOB)
 for model in ["SVM", "ANN"]:
-    for strat in ["none", "class_weight", "oversample"]:
+    for strat in ["none", "class_weight", "oversample", "smote"]:
         if JOB and [model, strat] != JOB:
             continue
         for seed in SEEDS[model]:
@@ -45,4 +46,5 @@ for model in ["SVM", "ANN"]:
             pd.DataFrame(rows).to_csv(os.path.join(OUT, f"metrics_{TAG}.csv"), index=False)
 json.dump(cms, open(os.path.join(OUT, f"cm_{TAG}.json"), "w"))
 pd.DataFrame(novel_rows).to_csv(os.path.join(OUT, f"novel_{TAG}.csv"), index=False)
+write_run_info(OUT, name=f"run_info_{TAG}.json", job=JOB)
 print("DONE")
