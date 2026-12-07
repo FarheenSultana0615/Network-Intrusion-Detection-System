@@ -278,5 +278,4 @@ Leave-one-category-out on the training file (each category removed from training
 - U2R has 67 test rows, so its recall moves in steps of about 1.5 points.
 - Random oversampling copies rows rather than creating new ones, so heavy duplication (U2R ×192) invites memorization. SMOTE or similar is a natural next step.
 - The open-set results use 3 seeds and one 80/20 split per seed, so thresholds are noisy estimates. "Unseen" is confounded with test-file shift (see Caveat 2 in that section).
-- Only the Python side was exercised in the experiments. The rewritten GUI has been syntax-checked but not run on a display.
 - Timings in the logs were measured with several jobs sharing one core, so they are not clean benchmarks.
